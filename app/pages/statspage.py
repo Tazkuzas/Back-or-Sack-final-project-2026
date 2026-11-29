@@ -133,9 +133,10 @@ with g2:
 st.subheader("Performance versus counterfactual")
 
 counterfactual_chart = px.line(club_data, x="round", y="cum_points", markers=True)
-counterfactual_chart.update_traces(name = "effective points", line=dict(color="blue", dash="dash"), marker=dict(color="blue"), showlegend=True)
+counterfactual_chart.update_traces(name = "Actual points", line=dict(color="blue", dash="dash"), marker=dict(color="blue"), showlegend=True)
 
 if treatment_round:
+    club_count_sliced = club_counterfactuals[club_counterfactuals["round"] >= treatment_round - 1]
     counterfactual_chart2 = px.line(club_counterfactuals, x="round", y="sdid_cum_points", markers=True)
     counterfactual_chart2.update_traces(name = "counterfactual", line=dict(color="red", dash="dash"), marker=dict(color="red"), showlegend=True)
     counterfactual_chart.add_hline(y=0)

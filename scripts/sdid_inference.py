@@ -21,7 +21,8 @@ def prepare_donors(df: pd.DataFrame, team: str, season: int) -> pd.DataFrame:
         (df["total_games"] == target_games) & 
         (df["league"] == target_league) &
         (df["total_stints"] == 1) &
-        (df["team"] != team)
+        (df["team"] != team) & # kept for now, as it was used when we pooled donors across seasons
+        (df["season"] == season)
     ].reset_index(drop=True)
 
     return donor_pool
