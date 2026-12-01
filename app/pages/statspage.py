@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import numpy as np
+import plotly.graph_objects as go
 import os
 
 #remove dots for folders again once done!!!!!
@@ -21,10 +22,13 @@ sdid_variable = st.selectbox("Variable", sdid_variables)
 
 if sdid_variable == "Points Versus Expected Points":
     sdid_data = results_pvxp.copy()
+    actual_col, sdid_col = "points_vs_exp", "sdid_points_vs_exp"
 elif sdid_variable == "Goal Difference":
     sdid_data = results_gd.copy()
+    actual_col, sdid_col = "goal_diff", "sdid_goal_diff"
 else:
     sdid_data = results_pt.copy()
+    actual_col, sdid_col = "points", "sdid_points"
 
 r1, r2 = st.columns(2)
 
@@ -64,6 +68,101 @@ with r2:
     pv_chart.update_traces(xbins=dict(size=0.025))
     pv_chart.update_layout(xaxis_title="p-value", yaxis_title="frequency", bargap=0.2)
     st.plotly_chart(pv_chart, use_container_width=True)   
+
+r3, r4 = st.columns(2)
+
+with r3:
+    st.subheader("Pre-Post-Correlation")
+
+    cf_merged = counterfactuals.merge(
+        sdid_data[["unit_id", "sacking_round"]], on="unit_id"
+    )
+    cf_merged["event_time"] = cf_merged["round"] - cf_merged["sacking_round"]
+
+    pre_df = (
+        cf_merged[cf_merged["event_time"] < 0]
+        .groupby(["unit_id", "team", "season"])[actual_col]
+        .mean()
+        .rename("pre_actual")
+    )
+    post_cf_df = (
+        cf_merged[cf_merged["event_time"] >= 0]
+        .groupby(["unit_id", "team", "season"])[sdid_col]
+        .mean()
+        .rename("post_counterfactual")
+    )
+    post_act_df = (
+        cf_merged[cf_merged["event_time"] >= 0]
+        .groupby(["unit_id", "team", "season"])[actual_col]
+        .mean()
+        .rename("post_actual")
+    )
+
+    corr_df = pd.concat([pre_df, post_cf_df, post_act_df], axis=1).reset_index()
+
+    r_cf = corr_df["pre_actual"].corr(corr_df["post_counterfactual"])
+    r_act = corr_df["pre_actual"].corr(corr_df["post_actual"])
+
+    corr_chart = go.Figure()
+
+    # Post-treatment Counterfactual dots (red)
+    corr_chart.add_trace(
+        go.Scatter(
+            x=corr_df["pre_actual"],
+            y=corr_df["post_counterfactual"],
+            mode="markers",
+            name=f"Post Counterfactual (r = {r_cf:.2f})",
+            marker=dict(color="red", size=7, opacity=0.85),
+            text=corr_df["team"] + " (" + corr_df["season"].astype(str) + ")",
+            hovertemplate="%{text}<br>Pre Actual: %{x:.2f}<br>Post Counterfactual: %{y:.2f}<extra></extra>",
+        )
+    )
+
+    # Post-treatment Actual dots (blue)
+    corr_chart.add_trace(
+        go.Scatter(
+            x=corr_df["pre_actual"],
+            y=corr_df["post_actual"],
+            mode="markers",
+            name=f"Post Actual (r = {r_act:.2f})",
+            marker=dict(color="blue", size=6, opacity=0.45),
+            text=corr_df["team"] + " (" + corr_df["season"].astype(str) + ")",
+            hovertemplate="%{text}<br>Pre Actual: %{x:.2f}<br>Post Actual: %{y:.2f}<extra></extra>",
+        )
+    )
+
+    # 45-degree reference line (y = x)
+    all_vals = pd.concat(
+        [corr_df["pre_actual"], corr_df["post_counterfactual"], corr_df["post_actual"]]
+    )
+    min_val, max_val = all_vals.min(), all_vals.max()
+
+    corr_chart.add_trace(
+        go.Scatter(
+            x=[min_val, max_val],
+            y=[min_val, max_val],
+            mode="lines",
+            name="45° Line (No Change)",
+            line=dict(color="gray", dash="dash", width=1.5),
+            hoverinfo="skip",
+        )
+    )
+
+    corr_chart.update_layout(
+        xaxis_title=f"Pre-Sacking Average ({sdid_variable})",
+        yaxis_title=f"Post-Sacking Average ({sdid_variable})",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            title_text="",
+        ),
+        margin=dict(l=20, r=20, t=40, b=20),
+    )
+
+    st.plotly_chart(corr_chart, use_container_width=True)
 
 st.title("Sacking statistics")
 
