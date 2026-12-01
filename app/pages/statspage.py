@@ -1,13 +1,68 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import numpy as np
 import os
 
 data = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/team_games_manager.csv"))
 counterfactuals = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/round_counterfactuals.csv"))
+results_pvxp = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_pvexp.csv"))
+results_pt = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_points.csv"))
+results_gd = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_goal_diff.csv"))
 
 leagues = data["league"].unique().tolist()
 seasons = data["season"].unique().tolist()
+sdid_variables = ["Points", "Points Versus Expected Points", "Goal Difference"]
+
+st.title("SDID Results")
+
+sdid_variable = st.selectbox("Variable", sdid_variables)
+
+if sdid_variable == "Points Versus Expected Points":
+    sdid_data = results_pvxp.copy()
+elif sdid_variable == "Goal Difference":
+    sdid_data = results_gd.copy()
+else:
+    sdid_data = results_pt.copy()
+
+r1, r2 = st.columns(2)
+
+with r1:
+    st.subheader("Treatment Effect")
+    sdid_data["Significance"] = np.where(
+        sdid_data["p_value"] < 0.05, "p < 0.05", "Not significant"
+    )
+
+    att_chart = px.scatter(
+        sdid_data,
+        x="sacking_round",
+        y="att",
+        color="Significance",
+        color_discrete_map={"p < 0.05": "red", "Not significant": "blue"}
+    )
+
+    att_chart.add_hline(y=0)
+    att_chart.update_layout(
+        xaxis_title="Matchday",
+        yaxis_title="ATT",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            title_text=""
+        ),
+        margin=dict(l=20, r=20, t=40, b=20)
+    )
+    st.plotly_chart(att_chart, use_container_width=True)
+
+with r2:
+    st.subheader("Significance")
+    pv_chart = px.histogram(sdid_data, x="p_value")
+    pv_chart.update_traces(xbins=dict(size=0.025))
+    pv_chart.update_layout(xaxis_title="p-value", yaxis_title="frequency", bargap=0.2)
+    st.plotly_chart(pv_chart, use_container_width=True)   
 
 st.title("Sacking statistics")
 
