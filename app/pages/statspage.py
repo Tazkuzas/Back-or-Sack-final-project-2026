@@ -43,12 +43,24 @@ with r1:
         x="sacking_round",
         y="att",
         color="Significance",
-        color_discrete_map={"p < 0.05": "red", "Not significant": "blue"}
+        color_discrete_map={"p < 0.05": "red", "Not significant": "blue"},
+        hover_data={
+            "team": True,
+            "season": True,
+            "p_value": ":.3f",
+            "Significance": False,
+        },
+        opacity=0.85
     )
 
-    att_chart.add_hline(y=0)
+    att_chart.add_hline(y=0,
+        line_color="gray",
+        line_dash="dash",
+        line_width=1.5
+    )
+    
     att_chart.update_layout(
-        xaxis_title="Matchday",
+        xaxis_title="First Matchday with new Coach",
         yaxis_title="ATT",
         legend=dict(
             orientation="h",
@@ -66,7 +78,7 @@ with r2:
     st.subheader("Significance")
     pv_chart = px.histogram(sdid_data, x="p_value")
     pv_chart.update_traces(xbins=dict(size=0.025))
-    pv_chart.update_layout(xaxis_title="p-value", yaxis_title="frequency", bargap=0.2)
+    pv_chart.update_layout(xaxis_title="P-Value", yaxis_title="Frequency", bargap=0.2)
     st.plotly_chart(pv_chart, use_container_width=True)   
 
 r3, r4 = st.columns(2)
@@ -85,12 +97,6 @@ with r3:
         .mean()
         .rename("pre_actual")
     )
-    post_cf_df = (
-        cf_merged[cf_merged["event_time"] >= 0]
-        .groupby(["unit_id", "team", "season"])[sdid_col]
-        .mean()
-        .rename("post_counterfactual")
-    )
     post_act_df = (
         cf_merged[cf_merged["event_time"] >= 0]
         .groupby(["unit_id", "team", "season"])[actual_col]
@@ -98,40 +104,45 @@ with r3:
         .rename("post_actual")
     )
 
-    corr_df = pd.concat([pre_df, post_cf_df, post_act_df], axis=1).reset_index()
+    corr_df = (
+        pd.concat([pre_df, post_act_df], axis=1)
+        .reset_index()
+        .merge(sdid_data[["unit_id", "att"]], on="unit_id")
+    )
+    corr_df["post_counterfactual"] = corr_df["post_actual"] - corr_df["att"]
 
     r_cf = corr_df["pre_actual"].corr(corr_df["post_counterfactual"])
     r_act = corr_df["pre_actual"].corr(corr_df["post_actual"])
 
     corr_chart = go.Figure()
 
-    # Post-treatment Counterfactual dots (red)
+    # Post-treatment Counterfactual
     corr_chart.add_trace(
         go.Scatter(
             x=corr_df["pre_actual"],
             y=corr_df["post_counterfactual"],
             mode="markers",
             name=f"Post Counterfactual (r = {r_cf:.2f})",
-            marker=dict(color="red", size=7, opacity=0.85),
+            marker=dict(color="red", size=6, opacity=0.85),
             text=corr_df["team"] + " (" + corr_df["season"].astype(str) + ")",
             hovertemplate="%{text}<br>Pre Actual: %{x:.2f}<br>Post Counterfactual: %{y:.2f}<extra></extra>",
         )
     )
 
-    # Post-treatment Actual dots (blue)
+    # Post-treatment Actual
     corr_chart.add_trace(
         go.Scatter(
             x=corr_df["pre_actual"],
             y=corr_df["post_actual"],
             mode="markers",
             name=f"Post Actual (r = {r_act:.2f})",
-            marker=dict(color="blue", size=6, opacity=0.45),
+            marker=dict(color="blue", size=6, opacity=0.55),
             text=corr_df["team"] + " (" + corr_df["season"].astype(str) + ")",
             hovertemplate="%{text}<br>Pre Actual: %{x:.2f}<br>Post Actual: %{y:.2f}<extra></extra>",
         )
     )
 
-    # 45-degree reference line (y = x)
+    # 45-degree line
     all_vals = pd.concat(
         [corr_df["pre_actual"], corr_df["post_counterfactual"], corr_df["post_actual"]]
     )
@@ -142,7 +153,7 @@ with r3:
             x=[min_val, max_val],
             y=[min_val, max_val],
             mode="lines",
-            name="45° Line (No Change)",
+            name="45° Line",
             line=dict(color="gray", dash="dash", width=1.5),
             hoverinfo="skip",
         )
@@ -281,7 +292,10 @@ with g1:
 with g2:
     st.subheader("Luck")
     luck_chart = px.line(club_data, x="round", y="luck", markers=True)
-    luck_chart.add_hline(y=0)
+    luck_chart.add_hline(y=0,
+                    line_color="gray",
+                    line_dash="dash",
+                    line_width=1.5)
     luck_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points above or below expected")
     st.plotly_chart(luck_chart)
 
@@ -294,7 +308,6 @@ if treatment_round:
     club_count_sliced = club_counterfactuals[club_counterfactuals["round"] >= treatment_round - 1]
     counterfactual_chart2 = px.line(club_counterfactuals, x="round", y="sdid_cum_points", markers=True)
     counterfactual_chart2.update_traces(name = "counterfactual", line=dict(color="red", dash="dash"), marker=dict(color="red"), showlegend=True)
-    counterfactual_chart.add_hline(y=0)
     counterfactual_chart.add_vline(
         x=treatment_round,
         line_width=2,
