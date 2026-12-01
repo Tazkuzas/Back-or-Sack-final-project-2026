@@ -4,6 +4,7 @@ import plotly.express as px
 import numpy as np
 import os
 
+#remove dots for folders again once done!!!!!
 data = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/team_games_manager.csv"))
 counterfactuals = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/round_counterfactuals.csv"))
 results_pvxp = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_pvexp.csv"))
