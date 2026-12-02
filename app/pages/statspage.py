@@ -61,7 +61,7 @@ with r1:
     
     att_chart.update_layout(
         xaxis_title="First Matchday with new Coach",
-        yaxis_title="ATT",
+        yaxis_title="Treatment Effect",
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -175,6 +175,69 @@ with r3:
 
     st.plotly_chart(corr_chart, use_container_width=True)
 
+with r4:
+    st.subheader("Average Trajectory around Sacking")
+
+    window = cf_merged[(cf_merged["event_time"] >= -15) & (cf_merged["event_time"] <= 15)]
+
+    event_df = (
+        window.groupby("event_time")[[actual_col, sdid_col]]
+        .mean()
+        .reset_index()
+    )
+
+    event_chart = go.Figure()
+
+    # Actual average trajectory
+    event_chart.add_trace(
+        go.Scatter(
+            x=event_df["event_time"],
+            y=event_df[actual_col],
+            mode="lines+markers",
+            name="Actual Average",
+            line=dict(color="blue", width=2),
+            marker=dict(size=5),
+        )
+    )
+
+    # counterfactual average trajectory
+    event_chart.add_trace(
+        go.Scatter(
+            x=event_df["event_time"],
+            y=event_df[sdid_col],
+            mode="lines+markers",
+            name="SDID Counterfactual",
+            line=dict(color="red", dash="dash", width=2),
+            marker=dict(size=5),
+        )
+    )
+
+    # line at event_time = 0
+    event_chart.add_vline(
+        x=0,
+        line_width=1.5,
+        line_dash="dot",
+        line_color="green",
+        annotation_text="New Coach",
+        annotation_position="top right",
+    )
+
+    event_chart.update_layout(
+        xaxis_title="Matchdays Relative to Sacking",
+        yaxis_title=f"Average {sdid_variable}",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            title_text="",
+        ),
+        margin=dict(l=20, r=20, t=40, b=20),
+    )
+
+    st.plotly_chart(event_chart, use_container_width=True)
+
 st.divider()
 
 st.header("Club Explorer")
@@ -195,7 +258,7 @@ with s3:
     club = st.selectbox("Club", clubs)
 
 club_data = season_data[season_data["team"] == club].copy()
-club_data["luck"] = club_data["points_vs_exp"].cumsum()
+club_data["cum_pvexp"] = club_data["points_vs_exp"].cumsum()
 
 season_counterfactuals = counterfactuals[counterfactuals["season"] == season].copy()
 club_counterfactuals = season_counterfactuals[season_counterfactuals["team"] == club].copy()
@@ -228,7 +291,7 @@ with g1:
 
 with g2:
     st.subheader("Cumulative Points vs. Exp.")
-    luck_chart = px.line(club_data, x="round", y="luck", markers=True)
+    luck_chart = px.line(club_data, x="round", y="cum_pvexp", markers=True)
     luck_chart.add_hline(y=0,
                     line_color="gray",
                     line_dash="dash",
