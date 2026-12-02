@@ -28,7 +28,7 @@ blueBackgroundColor = "#6FA8DC1F"
 font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
 headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap"
 headingFontWeights = [800, 700, 700]
-baseFontSize = 17
+baseFontSize = 15
 
 # Corners
 baseRadius = "0.75rem"

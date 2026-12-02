@@ -61,8 +61,8 @@
 
 /* Keep lines of text a readable length on wide screens */
 .stApp [data-testid="stMainBlockContainer"] {
-  max-width: 1120px;
-  padding-top: 3.5rem;
+  max-width: 1040px;
+  padding-top: 2.5rem;
   padding-bottom: 4rem;
   animation: page-in 0.45s var(--ease) both;
 }
@@ -76,15 +76,15 @@
 /* 3. Headings and text ----------------------------------------------------- */
 
 .stApp [data-testid="stHeading"] h1 {
-  font-size: clamp(2.6rem, 6.2vw, 4.6rem);
+  font-size: clamp(2rem, 4vw, 3.1rem);
   line-height: 0.95;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  padding: 0.4rem 0 1.8rem;
+  padding: 0.2rem 0 1.1rem;
 }
 
 .stApp [data-testid="stHeading"] h2 {
-  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
   line-height: 1.05;
   letter-spacing: 0.015em;
   text-transform: uppercase;
@@ -94,7 +94,7 @@
 }
 
 .stApp [data-testid="stHeading"] h3 {
-  font-size: clamp(1.3rem, 2.3vw, 1.6rem);
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
   line-height: 1.15;
   letter-spacing: 0.01em;
 }
@@ -150,7 +150,7 @@
 
 .stApp [data-testid="stSidebarNavLink"] p {
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -189,14 +189,14 @@
 /* 5. Buttons --------------------------------------------------------------- */
 
 .stApp [data-testid="stMain"] [data-testid="stButton"] button {
-  min-height: 3.1rem;
+  min-height: 2.6rem;
   transition: transform 0.12s var(--ease), filter 0.15s var(--ease),
               box-shadow 0.15s var(--ease), background-color 0.15s var(--ease);
 }
 
 .stApp [data-testid="stMain"] [data-testid="stButton"] button p {
   font-family: var(--display);
-  font-size: 1.35rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -259,7 +259,7 @@
   bottom: 0;
   z-index: 50;
   margin-top: 0.5rem;
-  padding: 1.6rem 0 1.1rem;
+  padding: 1.2rem 0 0.8rem;
   background: linear-gradient(180deg, rgba(14, 18, 24, 0), var(--pitch) 38%);
 }
 
@@ -287,7 +287,7 @@
   ):has(
     > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
   ) button {
-  min-height: 4.6rem;
+  min-height: 3.3rem;
   border: 0;
   color: #fff;
 }
@@ -297,7 +297,7 @@
   ):has(
     > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
   ) button p {
-  font-size: 2rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #fff;
@@ -365,7 +365,7 @@
 
 .stApp [data-testid="stMetricValue"] {
   font-family: var(--display);
-  font-size: clamp(2.5rem, 4.4vw, 3.4rem);
+  font-size: clamp(1.8rem, 2.8vw, 2.3rem);
   font-weight: 700;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -414,12 +414,12 @@
   background: linear-gradient(180deg, var(--dugout-raised), var(--dugout));
   border-color: var(--line);
   box-shadow: 0 1px 0 var(--line-soft) inset;
-  padding: 1.4rem 1.4rem 1.7rem;
+  padding: 1.1rem 1.2rem 1.3rem;
 }
 
 .stApp [data-testid="stMain"] [data-testid="stColumn"] [data-testid="stCaptionContainer"] p {
   font-family: var(--display);
-  font-size: 2.4rem;
+  font-size: 1.7rem;
   font-weight: 800;
   line-height: 1;
   color: var(--floodlight);
@@ -432,13 +432,13 @@
   background: var(--dugout);
   border-color: var(--line);
   border-left: 3px solid var(--floodlight);
-  padding: 1rem 1.3rem;
+  padding: 0.7rem 1.1rem;
 }
 
 .stApp [data-testid="stMain"] [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]:has(
     > [data-testid="stElementContainer"]:only-child [data-testid="stMarkdown"]
   ) p {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 
@@ -525,7 +525,7 @@
   }
 
   .stApp [data-testid="stMetricValue"] {
-    font-size: 2.1rem;
+    font-size: 1.6rem;
   }
 
   .stApp [data-testid="stHorizontalBlock"]:has(
@@ -533,7 +533,7 @@
     ):has(
       > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
     ) button {
-    min-height: 3.9rem;
+    min-height: 3rem;
   }
 
   .stApp [data-testid="stHorizontalBlock"]:has(
@@ -541,7 +541,7 @@
     ):has(
       > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
     ) button p {
-    font-size: 1.55rem;
+    font-size: 1.25rem;
   }
 }
 
