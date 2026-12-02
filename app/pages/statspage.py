@@ -30,6 +30,24 @@ else:
     sdid_data = results_pt.copy()
     actual_col, sdid_col = "points", "sdid_points"
 
+LEAGUE_NAMES = {
+    "BL": "Bundesliga",
+    "L1": "Ligue 1",
+    "SA": "Serie A",
+    "PL": "Premier League",
+    "LL": "La Liga",
+}
+
+SEASON_NAMES = {
+    "2122": "21/22",
+    "2223": "22/23",
+    "2324": "23/24",
+    "2425": "24/25",
+    "2526": "25/26",
+}
+
+
+
 r1, r2 = st.columns(2)
 
 with r1:
@@ -245,13 +263,24 @@ st.header("Club Explorer")
 s1, s2, s3 = st.columns(3)
 
 with s1:
-    league = st.selectbox("League", leagues)
-
-with s2:
-    season = st.selectbox("Season", seasons)
+    league = st.selectbox(
+            "League",
+            data["league"].unique().tolist(),
+            format_func=lambda code: LEAGUE_NAMES.get(code, code),
+        )
 
 league_data = data[data["league"] == league]
+
+with s2:
+    season = st.selectbox(
+            "Season",
+            sorted(league_data["season"].unique().tolist()),
+            format_func=lambda code: SEASON_NAMES.get(str(code), str(code)),
+        )
+
+
 season_data = league_data[league_data["season"] == season]
+
 clubs = season_data["team"].unique().tolist()
 
 with s3:
@@ -326,7 +355,6 @@ if treatment_round:
     )
 
     counterfactual_chart.add_traces(counterfactual_chart2.data)
-
 
 counterfactual_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points")
 st.plotly_chart(counterfactual_chart)
