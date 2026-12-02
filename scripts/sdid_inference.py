@@ -21,7 +21,8 @@ def prepare_donors(df: pd.DataFrame, team: str, season: int) -> pd.DataFrame:
         (df["total_games"] == target_games) & 
         (df["league"] == target_league) &
         (df["total_stints"] == 1) &
-        (df["team"] != team)
+        (df["team"] != team) & # kept for now, as it was used when we pooled donors across seasons
+        (df["season"] == season)
     ].reset_index(drop=True)
 
     return donor_pool
@@ -43,7 +44,7 @@ def league_sdid(league, outcome_var) -> tuple[list[dict], dict]:
             donors = prepare_donors(prepared, team, season)
             donors = donors[
             donors.groupby("unit_id")[outcome_var].transform(lambda s: s.notna().all())
-            ].reset_index(drop=True) #yes, lambda was ai but it's cool
+            ].reset_index(drop=True)
             treated_df = prepared[prepared["unit_id"] == target_unit]
 
             sub_df = pd.concat([donors, treated_df], ignore_index=True)
@@ -95,13 +96,14 @@ def sdid_by_metric(metric) -> tuple[list[dict], dict]:
 
     for league in leagues:
         run_sdid = league_sdid(league, metric)
-        lsdid = run_sdid[0]
-        wg = run_sdid[1]
+        lsdid, wg = run_sdid
         league_rows.extend(lsdid)
         weights.update(wg)
 
     return league_rows, weights
 
+
+# define some fct. as it is 3 times the same block
 sdid_points = sdid_by_metric("points")
 sdid_results_points = pd.DataFrame(sdid_points[0])
 sdid_weights_points = pd.DataFrame.from_dict(sdid_points[1], orient="index").fillna(0.0)
@@ -117,5 +119,5 @@ sdid_weights_gd.to_csv("../data/processed/sdid_weights_gd.csv")
 sdid_pvexp = sdid_by_metric("points_vs_exp")
 sdid_results_pvexp = pd.DataFrame(sdid_pvexp[0])
 sdid_weights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[1], orient="index").fillna(0.0)
-sdid_results_pvexp.to_csv("../data/processed/sdid_results_exp_points_diff.csv", index=False)
+sdid_results_pvexp.to_csv("../data/processed/sdid_results_pvexp.csv", index=False)
 sdid_weights_pvexp.to_csv("../data/processed/sdid_weights_pvexp.csv")
