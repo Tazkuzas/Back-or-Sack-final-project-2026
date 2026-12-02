@@ -1,0 +1,558 @@
+/* ==========================================================================
+   Sack or Back: stylesheet
+   --------------------------------------------------------------------------
+   Looks only. Nothing in here changes what the app does.
+   Loaded once in app.py, so it applies to every page.
+   Colours and fonts come from .streamlit/config.toml; this file handles
+   everything the theme cannot: layout polish, cards, buttons, the sidebar.
+
+   Written with AI assistance (see README, "AI use").
+
+   Contents
+     1. Design tokens
+     2. Page background and layout
+     3. Headings and text
+     4. Sidebar
+     5. Buttons
+     6. The SACK / BACK decision bar
+     7. Metric tiles
+     8. Progress bar
+     9. Cards (home page)
+    10. Tables, charts, placeholders, filters
+    11. Small details
+    12. Phones
+    13. Reduced motion
+   ========================================================================== */
+
+
+/* 1. Design tokens --------------------------------------------------------- */
+
+:root {
+  --pitch: #0E1218;          /* page background: the pitch at night */
+  --dugout: #161C25;         /* panels */
+  --dugout-raised: #1C2430;  /* panels on hover, table headers */
+  --line: #2A3340;           /* borders */
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --chalk: #E9EEF3;          /* text */
+  --muted: #8C98A8;          /* secondary text */
+  --floodlight: #F2B53A;     /* accent */
+  --sack: #E5484D;           /* red card */
+  --sack-deep: #B8323A;
+  --back: #2BB3A3;           /* keep the faith */
+  --back-deep: #1E8C80;
+
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+
+/* 2. Page background and layout ------------------------------------------- */
+
+/* Floodlight glow from above */
+.stApp {
+  background:
+    radial-gradient(1100px 480px at 50% -200px, rgba(242, 181, 58, 0.13), transparent 70%),
+    var(--pitch);
+}
+
+.stApp [data-testid="stHeader"] {
+  background: transparent;
+}
+
+/* Keep lines of text a readable length on wide screens */
+.stApp [data-testid="stMainBlockContainer"] {
+  max-width: 1040px;
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+  animation: page-in 0.45s var(--ease) both;
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* 3. Headings and text ----------------------------------------------------- */
+
+.stApp [data-testid="stHeading"] h1 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  padding: 0.2rem 0 1.1rem;
+}
+
+.stApp [data-testid="stHeading"] h2 {
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.stApp [data-testid="stHeading"] h3 {
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+/* A section heading right after a divider does not need a second line */
+.stApp [data-testid="stElementContainer"]:has(hr) + [data-testid="stElementContainer"] h2 {
+  margin-top: 0;
+  padding-top: 0.4rem;
+  border-top: 0;
+}
+
+/* The little link icon next to headings */
+.stApp [data-testid="stHeaderActionElements"] {
+  display: none;
+}
+
+.stApp [data-testid="stMain"] [data-testid="stCaptionContainer"] {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* The element that carries this stylesheet takes no space on the page */
+.stApp [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] style) {
+  display: none;
+}
+
+.stApp [data-testid="stMain"] hr {
+  border-color: var(--line);
+  margin: 2rem 0 1.2rem;
+}
+
+.stApp ::selection {
+  background: rgba(242, 181, 58, 0.35);
+}
+
+
+/* 4. Sidebar --------------------------------------------------------------- */
+
+.stApp [data-testid="stSidebar"] {
+  border-right: 1px solid var(--line-soft);
+}
+
+.stApp [data-testid="stSidebarNavItems"] {
+  gap: 0.2rem;
+}
+
+.stApp [data-testid="stSidebarNavLink"] {
+  position: relative;
+  padding: 0.3rem 0.8rem 0.3rem 1rem;
+  border-radius: 0.6rem;
+  transition: background-color 0.15s var(--ease);
+}
+
+.stApp [data-testid="stSidebarNavLink"] p {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stApp [data-testid="stSidebarNavLink"]:hover {
+  background: var(--dugout);
+}
+
+.stApp [data-testid="stSidebarNavLink"]:hover p {
+  color: var(--chalk);
+}
+
+.stApp [data-testid="stSidebarNavLink"][aria-current="page"] {
+  background: var(--dugout);
+}
+
+.stApp [data-testid="stSidebarNavLink"][aria-current="page"] p {
+  color: var(--floodlight);
+}
+
+/* Amber marker on the page you are on */
+.stApp [data-testid="stSidebarNavLink"][aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--floodlight);
+}
+
+
+/* 5. Buttons --------------------------------------------------------------- */
+
+.stApp [data-testid="stMain"] [data-testid="stButton"] button {
+  min-height: 2.6rem;
+  transition: transform 0.12s var(--ease), filter 0.15s var(--ease),
+              box-shadow 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.stApp [data-testid="stMain"] [data-testid="stButton"] button p {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Main action: Play, Play again */
+.stApp [data-testid="stBaseButton-primary"] {
+  background: linear-gradient(180deg, #F7C453, #E9A822);
+  border: 0;
+  color: #1A1405;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 28px -12px rgba(242, 181, 58, 0.75);
+}
+
+.stApp [data-testid="stBaseButton-primary"] p {
+  color: #1A1405;
+}
+
+.stApp [data-testid="stBaseButton-primary"]:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.stApp [data-testid="stBaseButton-primary"]:active {
+  transform: translateY(1px) scale(0.99);
+  filter: brightness(0.96);
+}
+
+/* Ordinary buttons */
+.stApp [data-testid="stMain"] [data-testid="stBaseButton-secondary"] {
+  background: var(--dugout);
+  border: 1px solid var(--line);
+}
+
+.stApp [data-testid="stMain"] [data-testid="stBaseButton-secondary"]:hover {
+  background: var(--dugout-raised);
+  border-color: var(--muted);
+}
+
+.stApp button:focus-visible,
+.stApp a:focus-visible {
+  outline: 2px solid var(--floodlight);
+  outline-offset: 3px;
+}
+
+
+/* 6. The SACK / BACK decision bar ------------------------------------------
+   Streamlit gives these two buttons no name the stylesheet can use, so they
+   are found by their position: a row of exactly two columns that each hold
+   an ordinary button. The first is SACK (red), the second is BACK (teal).
+   If another page ever gets such a row, it will pick up these colours too.
+   -------------------------------------------------------------------------- */
+
+/* The row stays docked to the bottom of the screen while you read the data */
+.stApp [data-testid="stLayoutWrapper"]:has(
+    > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  margin-top: 0.5rem;
+  padding: 1.2rem 0 0.8rem;
+  background: linear-gradient(180deg, rgba(14, 18, 24, 0), var(--pitch) 38%);
+}
+
+/* Side by side on every screen size */
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) {
+  flex-wrap: nowrap;
+  gap: 0.9rem;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) > [data-testid="stColumn"] {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) button {
+  min-height: 3.3rem;
+  border: 0;
+  color: #fff;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) button p {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff;
+}
+
+/* SACK */
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"] {
+  background: linear-gradient(180deg, var(--sack), var(--sack-deep));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 14px 32px -14px rgba(229, 72, 77, 0.9);
+}
+
+/* BACK */
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ) > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"] {
+  background: linear-gradient(180deg, var(--back), var(--back-deep));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 14px 32px -14px rgba(43, 179, 163, 0.9);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has(
+    > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+  ):has(
+    > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+  ) button:active {
+  filter: brightness(0.92);
+  transform: translateY(1px) scale(0.985);
+}
+
+
+/* 7. Metric tiles ---------------------------------------------------------- */
+
+.stApp [data-testid="stMetric"] {
+  background: linear-gradient(180deg, var(--dugout-raised), var(--dugout));
+  border-color: var(--line);
+  box-shadow: 0 1px 0 var(--line-soft) inset;
+  padding: 0.45rem 0.55rem 0.6rem;
+}
+
+.stApp [data-testid="stMetricLabel"] p {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Let long labels wrap instead of being cut off with "..." */
+.stApp [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMetricLabel"] p,
+.stApp [data-testid="stMetricDelta"] [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMetricDelta"] p {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.stApp [data-testid="stMetricValue"] {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk);
+}
+
+.stApp [data-testid="stMetricDelta"] {
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+
+
+/* 8. Progress bar: five segments, one per decision ------------------------- */
+
+.stApp [data-testid="stProgressBarTrack"] {
+  position: relative;
+  height: 0.5rem;
+  background: var(--dugout-raised);
+}
+
+.stApp [data-testid="stProgressBarTrack"] > div {
+  transition: transform 0.5s var(--ease);
+}
+
+.stApp [data-testid="stProgressBarTrack"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(20% - 4px),
+    var(--pitch) calc(20% - 4px) 20%
+  );
+}
+
+
+/* 9. Cards (home page) -----------------------------------------------------
+   The three step cards are the columns that start with a small caption
+   ("01", "02", "03"). The question boxes are containers holding one line
+   of text.
+   -------------------------------------------------------------------------- */
+
+.stApp [data-testid="stMain"] [data-testid="stColumn"]:has(
+    > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [data-testid="stCaptionContainer"]
+  ) {
+  background: linear-gradient(180deg, var(--dugout-raised), var(--dugout));
+  border-color: var(--line);
+  box-shadow: 0 1px 0 var(--line-soft) inset;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.stApp [data-testid="stMain"] [data-testid="stColumn"] [data-testid="stCaptionContainer"] p {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--floodlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.stApp [data-testid="stMain"] [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]:has(
+    > [data-testid="stElementContainer"]:only-child [data-testid="stMarkdown"]
+  ) {
+  background: var(--dugout);
+  border-color: var(--line);
+  border-left: 3px solid var(--floodlight);
+  padding: 0.7rem 1.1rem;
+}
+
+.stApp [data-testid="stMain"] [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]:has(
+    > [data-testid="stElementContainer"]:only-child [data-testid="stMarkdown"]
+  ) p {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+
+/* 10. Tables, charts, placeholders, filters -------------------------------- */
+
+.stApp [data-testid="stPlotlyChart"] {
+  background: var(--pitch);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.6rem 0.2rem;
+  overflow: hidden;
+}
+
+.stApp [data-testid="stDataFrame"] {
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* st.info boxes are "coming soon" notes: quiet, dashed outline */
+.stApp [data-testid="stAlertContainer"] {
+  background: transparent;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.stApp [data-testid="stAlertContainer"] p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stApp [data-testid="stExpander"] details {
+  background: var(--dugout);
+  border-color: var(--line);
+}
+
+.stApp [data-testid="stExpander"] summary p {
+  font-weight: 600;
+}
+
+.stApp [data-testid="stWidgetLabel"] p {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+
+/* 11. Small details -------------------------------------------------------- */
+
+.stApp [data-testid="stMain"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+
+/* 12. Phones --------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .stApp [data-testid="stMainBlockContainer"] {
+    padding: 3.25rem 1rem 2rem;
+  }
+
+  /* Keep rows of metric tiles side by side */
+  .stApp [data-testid="stHorizontalBlock"]:has(
+      > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] > [data-testid="stMetric"]
+    ) {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .stApp [data-testid="stHorizontalBlock"]:has(
+      > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] > [data-testid="stMetric"]
+    ) > [data-testid="stColumn"] {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .stApp [data-testid="stMetric"] {
+    padding: 0.1rem 0.1rem 0.2rem;
+  }
+
+  .stApp [data-testid="stMetricLabel"] p {
+    font-size: 0.78rem;
+  }
+
+  .stApp [data-testid="stMetricValue"] {
+    font-size: 1.6rem;
+  }
+
+  .stApp [data-testid="stHorizontalBlock"]:has(
+      > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+    ):has(
+      > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+    ) button {
+    min-height: 3rem;
+  }
+
+  .stApp [data-testid="stHorizontalBlock"]:has(
+      > [data-testid="stColumn"]:first-child [data-testid="stBaseButton-secondary"]
+    ):has(
+      > [data-testid="stColumn"]:nth-child(2):last-child [data-testid="stBaseButton-secondary"]
+    ) button p {
+    font-size: 1.25rem;
+  }
+}
+
+
+/* 13. Reduced motion ------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .stApp *,
+  .stApp *::before,
+  .stApp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
