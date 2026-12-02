@@ -3,14 +3,21 @@ import pandas as pd
 import plotly.express as px
 import numpy as np
 import plotly.graph_objects as go
-import os
+from pathlib import Path
 
-#remove dots for folders again once done!!!!!
-data = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/team_games_manager.csv"))
-counterfactuals = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/round_counterfactuals.csv"))
-results_pvxp = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_pvexp.csv"))
-results_pt = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_points.csv"))
-results_gd = pd.read_csv(os.path.join(os.getcwd(), "../../data/processed/sdid_results_goal_diff.csv"))
+ROOT = Path(__file__).resolve().parents[2]
+PROCESSED = ROOT / "data" / "processed"
+
+@st.cache_data
+def load_stats_data():
+    data = pd.read_csv(PROCESSED / "team_games_manager.csv")
+    counterfactuals = pd.read_csv(PROCESSED / "round_counterfactuals.csv")
+    results_pvxp = pd.read_csv(PROCESSED / "sdid_results_pvexp.csv")
+    results_pt = pd.read_csv(PROCESSED / "sdid_results_points.csv")
+    results_gd = pd.read_csv(PROCESSED / "sdid_results_goal_diff.csv")
+    return data, counterfactuals, results_pvxp, results_pt, results_gd
+
+data, counterfactuals, results_pvxp, results_pt, results_gd = load_stats_data()
 
 leagues = data["league"].unique().tolist()
 seasons = data["season"].unique().tolist()
