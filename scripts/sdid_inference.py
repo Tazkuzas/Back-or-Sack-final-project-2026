@@ -26,7 +26,7 @@ def prepare_donors(df: pd.DataFrame, team: str, season: int) -> pd.DataFrame:
 
     return donor_pool
 
-def league_sdid(data, league, outcome_var) -> tuple[list[dict], dict]:
+def league_sdid(data: pd.DataFrame, league: str, outcome_var: str) -> tuple[list[dict], dict]:
     seasons = [2122, 2223, 2324, 2425, 2526]
     prepared = prepare_panel(data, league)
     rows = []
@@ -88,7 +88,7 @@ def league_sdid(data, league, outcome_var) -> tuple[list[dict], dict]:
             weights[target_unit] = dict(result.unit_weights)
     return rows, weights
 
-def sdid_by_metric(data, metric) -> tuple[list[dict], dict]:
+def sdid_by_metric(data: pd.DataFrame, metric: str) -> tuple[list[dict], dict]:
     leagues = ["SA", "PL", "L1", "LL", "BL"]
     league_rows = []
     weights = {}

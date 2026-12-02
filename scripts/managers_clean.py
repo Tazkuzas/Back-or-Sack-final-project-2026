@@ -112,4 +112,4 @@ team_games_complete["total_stints"] = team_games_complete.groupby(unit)["stint_i
 
 team_games_complete.to_csv("../data/processed/team_games_manager.csv", index = False)
 
-print(team_games_complete["total_games"].unique())
+#print(team_games_complete["total_games"].unique())

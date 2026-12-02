@@ -325,7 +325,7 @@ with g1:
     if treatment_round:
         sacking_line(position_chart, treatment_round)    
     position_chart.update_layout(xaxis_title="Matchday", yaxis_title="Position")
-    st.plotly_chart(position_chart)
+    st.plotly_chart(position_chart, use_container_width=True)
 
 with g2:
     st.subheader("Cumulative Points vs. Exp.")
@@ -338,7 +338,7 @@ with g2:
         sacking_line(luck_chart, treatment_round)
         
     luck_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points above or below expected")
-    st.plotly_chart(luck_chart)
+    st.plotly_chart(luck_chart, use_container_width=True)
 
 st.subheader("Performance Versus Counterfactual")
 
@@ -352,4 +352,4 @@ if treatment_round:
     counterfactual_chart.add_traces(counterfactual_chart2.data)
 
 counterfactual_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points")
-st.plotly_chart(counterfactual_chart)
+st.plotly_chart(counterfactual_chart, use_container_width=True)
