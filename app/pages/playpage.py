@@ -39,7 +39,11 @@ screen = st.session_state["screen"]
 
 if screen == 0:
     st.title("Sack or Back", text_alignment="center")
-    st.write("Five clubs in trouble. Five decisions. Would you sack the coach or back him?")
+    #st.write("Five clubs in trouble. Five decisions. Would you sack the coach or back him?")
+    st.markdown(
+        "<p style='text-align: center;'>Five clubs in trouble. Five decisions. Would you sack the coach or back him?</p>",
+        unsafe_allow_html=True,
+    )
 
     left, middle, right = st.columns(3)
 
