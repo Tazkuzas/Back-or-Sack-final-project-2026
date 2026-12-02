@@ -17,6 +17,16 @@ def load_stats_data():
     results_gd = pd.read_csv(PROCESSED / "sdid_results_goal_diff.csv")
     return data, counterfactuals, results_pvxp, results_pt, results_gd
 
+def sacking_line(chart, variable):
+        chart.add_vline(
+        x = variable,
+        line_width = 2,
+        line_dash = "dot",
+        line_color = "green",
+        annotation_text = "New head coach",
+        annotation_position = "top right"
+    )
+
 data, counterfactuals, results_pvxp, results_pt, results_gd = load_stats_data()
 
 leagues = data["league"].unique().tolist()
@@ -52,8 +62,6 @@ SEASON_NAMES = {
     "2425": "24/25",
     "2526": "25/26",
 }
-
-
 
 r1, r2 = st.columns(2)
 
@@ -300,6 +308,7 @@ season_counterfactuals = counterfactuals[counterfactuals["season"] == season].co
 club_counterfactuals = season_counterfactuals[season_counterfactuals["team"] == club].copy()
 
 treated_rounds = club_data.loc[club_data["treated"] == 1, "round"]
+
 if not treated_rounds.empty:
     treatment_round = treated_rounds.min()
 else: 
@@ -314,14 +323,7 @@ with g1:
     position_chart = px.line(club_data, x="round", y="position", markers=True)
     position_chart.update_yaxes(range=[number_of_teams + 0.5, 0.5])
     if treatment_round:
-        position_chart.add_vline(
-                x=treatment_round,
-                line_width=2,
-                line_dash="dot",
-                line_color="green",
-                annotation_text="New head coach",
-                annotation_position="top right"
-            )
+        sacking_line(position_chart, treatment_round)    
     position_chart.update_layout(xaxis_title="Matchday", yaxis_title="Position")
     st.plotly_chart(position_chart)
 
@@ -333,14 +335,8 @@ with g2:
                     line_dash="dash",
                     line_width=1.5)
     if treatment_round:
-        luck_chart.add_vline(
-                x=treatment_round,
-                line_width=2,
-                line_dash="dot",
-                line_color="green",
-                annotation_text="New head coach",
-                annotation_position="top right"
-            )
+        sacking_line(luck_chart, treatment_round)
+        
     luck_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points above or below expected")
     st.plotly_chart(luck_chart)
 
@@ -352,15 +348,7 @@ counterfactual_chart.update_traces(name = "Actual points", line=dict(color="blue
 if treatment_round:
     counterfactual_chart2 = px.line(club_counterfactuals, x="round", y="sdid_cum_points", markers=True)
     counterfactual_chart2.update_traces(name = "counterfactual", line=dict(color="red", dash="dash"), marker=dict(color="red"), showlegend=True)
-    counterfactual_chart.add_vline(
-        x=treatment_round,
-        line_width=2,
-        line_dash="dot",
-        line_color="green",
-        annotation_text="New head coach",
-        annotation_position="top right"
-    )
-
+    sacking_line(counterfactual_chart, treatment_round)
     counterfactual_chart.add_traces(counterfactual_chart2.data)
 
 counterfactual_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points")

@@ -4,8 +4,8 @@ from diff_diff import SyntheticDiD
 
 all_games = pd.read_csv("../data/processed/team_games_manager.csv")
 
-def prepare_panel(league: str) -> pd.DataFrame:
-    df = all_games[all_games["league"] == league].copy()
+def prepare_panel(data: pd.DataFrame, league: str) -> pd.DataFrame:
+    df = data[data["league"] == league].copy()
     df = df[df["total_stints"] <= 2]
     min_stint = df.groupby(["team", "season"])["stint_length"].transform("min")
     df = df[min_stint >= 6]
@@ -21,15 +21,14 @@ def prepare_donors(df: pd.DataFrame, team: str, season: int) -> pd.DataFrame:
         (df["total_games"] == target_games) & 
         (df["league"] == target_league) &
         (df["total_stints"] == 1) &
-        (df["team"] != team) #& # kept for now, as it was used when we pooled donors across seasons
-        #(df["season"] == season)
+        (df["team"] != team)
     ].reset_index(drop=True)
 
     return donor_pool
 
-def league_sdid(league, outcome_var) -> tuple[list[dict], dict]:
+def league_sdid(data, league, outcome_var) -> tuple[list[dict], dict]:
     seasons = [2122, 2223, 2324, 2425, 2526]
-    prepared = prepare_panel(league)
+    prepared = prepare_panel(data, league)
     rows = []
     weights = {}
     for season in seasons:
@@ -89,13 +88,13 @@ def league_sdid(league, outcome_var) -> tuple[list[dict], dict]:
             weights[target_unit] = dict(result.unit_weights)
     return rows, weights
 
-def sdid_by_metric(metric) -> tuple[list[dict], dict]:
+def sdid_by_metric(data, metric) -> tuple[list[dict], dict]:
     leagues = ["SA", "PL", "L1", "LL", "BL"]
     league_rows = []
     weights = {}
 
     for league in leagues:
-        run_sdid = league_sdid(league, metric)
+        run_sdid = league_sdid(data, league, metric)
         lsdid, wg = run_sdid
         league_rows.extend(lsdid)
         weights.update(wg)
@@ -104,19 +103,19 @@ def sdid_by_metric(metric) -> tuple[list[dict], dict]:
 
 
 # define some fct. as it is 3 times the same block
-sdid_points = sdid_by_metric("points")
+sdid_points = sdid_by_metric(all_games, "points")
 sdid_results_points = pd.DataFrame(sdid_points[0])
 sdid_weights_points = pd.DataFrame.from_dict(sdid_points[1], orient="index").fillna(0.0)
 sdid_results_points.to_csv("../data/processed/sdid_results_points.csv", index=False)
 sdid_weights_points.to_csv("../data/processed/sdid_weights_points.csv")
 
-sdid_gd = sdid_by_metric("goal_diff")
+sdid_gd = sdid_by_metric(all_games, "goal_diff")
 sdid_results_gd = pd.DataFrame(sdid_gd[0])
 sdid_weights_gd = pd.DataFrame.from_dict(sdid_gd[1], orient="index").fillna(0.0)
 sdid_results_gd.to_csv("../data/processed/sdid_results_goal_diff.csv", index=False)
 sdid_weights_gd.to_csv("../data/processed/sdid_weights_gd.csv")
 
-sdid_pvexp = sdid_by_metric("points_vs_exp")
+sdid_pvexp = sdid_by_metric(all_games, "points_vs_exp")
 sdid_results_pvexp = pd.DataFrame(sdid_pvexp[0])
 sdid_weights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[1], orient="index").fillna(0.0)
 sdid_results_pvexp.to_csv("../data/processed/sdid_results_pvexp.csv", index=False)

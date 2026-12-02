@@ -54,7 +54,7 @@ team_games_new["team_id"] = team_games_new["team"].map(name_to_id)
 team_games_new["opp_id"] = team_games_new["opponent"].map(name_to_id)
 
 home_fixtures = set(
-    zip(games["date"], games["home_club_id"], games["away_club_id"])
+    zip(relevant_games["date"], relevant_games["home_club_id"], relevant_games["away_club_id"])
 )
 
 team_games_new["home"] = [
