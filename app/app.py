@@ -12,4 +12,6 @@ user_pages = [home_page, play_page, data_page]
 
 pg = st.navigation(user_pages, position="sidebar", expanded=True)
 
+css = (Path(__file__).parent / "style.css").read_text()
+st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 pg.run()

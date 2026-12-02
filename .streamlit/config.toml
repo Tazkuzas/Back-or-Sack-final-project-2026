@@ -1,0 +1,50 @@
+# Sack or Back: app theme.
+# Streamlit reads this file by itself when the app starts. No Python code uses it.
+# Restart the app after changing it.
+
+[theme]
+base = "dark"
+
+# Core colours: night pitch, dugout panels, chalk text, floodlight amber
+backgroundColor = "#0E1218"
+secondaryBackgroundColor = "#161C25"
+textColor = "#E9EEF3"
+primaryColor = "#F2B53A"
+borderColor = "#2A3340"
+linkColor = "#F2B53A"
+
+# Used by st.metric deltas and coloured text: win green, red card
+greenColor = "#3DC47E"
+greenTextColor = "#5FD897"
+greenBackgroundColor = "#3DC47E26"
+redColor = "#E5484D"
+redTextColor = "#FF7B7F"
+redBackgroundColor = "#E5484D26"
+blueColor = "#6FA8DC"
+blueTextColor = "#A9CBEA"
+blueBackgroundColor = "#6FA8DC1F"
+
+# Fonts are loaded from Google Fonts
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
+headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap"
+headingFontWeights = [800, 700, 700]
+baseFontSize = 15
+
+# Corners
+baseRadius = "0.75rem"
+buttonRadius = "0.75rem"
+
+# Tables
+dataframeHeaderBackgroundColor = "#1C2430"
+dataframeBorderColor = "#2A3340"
+
+# Line and bar colours for charts that do not set their own
+chartCategoricalColors = ["#F2B53A", "#2BB3A3", "#E5484D", "#6FA8DC", "#B58CE0", "#8C98A8"]
+
+[theme.sidebar]
+backgroundColor = "#0A0D12"
+secondaryBackgroundColor = "#161C25"
+borderColor = "#1E2632"
+
+[client]
+toolbarMode = "minimal"
