@@ -15,7 +15,8 @@ def load_stats_data():
     results_pvxp = pd.read_csv(PROCESSED / "sdid_results_pvexp.csv")
     results_pt = pd.read_csv(PROCESSED / "sdid_results_points.csv")
     results_gd = pd.read_csv(PROCESSED / "sdid_results_goal_diff.csv")
-    return data, counterfactuals, results_pvxp, results_pt, results_gd
+    pooled_df = pd.read_csv(PROCESSED / "sdid_pooled_summary.csv")
+    return data, counterfactuals, results_pvxp, results_pt, results_gd, pooled_df
 
 def sacking_line(chart, variable):
         chart.add_vline(
@@ -27,7 +28,7 @@ def sacking_line(chart, variable):
         annotation_position = "top right"
     )
 
-data, counterfactuals, results_pvxp, results_pt, results_gd = load_stats_data()
+data, counterfactuals, results_pvxp, results_pt, results_gd, pooled_df = load_stats_data()
 
 leagues = data["league"].unique().tolist()
 seasons = data["season"].unique().tolist()
@@ -62,6 +63,22 @@ SEASON_NAMES = {
     "2425": "24/25",
     "2526": "25/26",
 }
+
+#mean_att = sdid_data["att"].mean()
+#n_sig = (sdid_data["p_value"] < 0.05).sum()
+#n_total = len(sdid_data)
+
+pooled_row = pooled_df.loc[pooled_df["metric"] == actual_col].iloc[0]
+
+m1, m2, m3, m4 = st.columns(4)
+with m1:
+    st.metric("ATT", f"{pooled_row["pooled_att"]:+.4f}", border=True)
+with m2:
+    st.metric("Pooled SE", f"{pooled_row["pooled_se"]:.4f}", border=True)
+with m3:
+    st.metric("Pooled P-Value", f"{pooled_row["pooled_p_value"]:.4f}", border=True)
+with m4:
+    st.metric("Treatment Effects > 0", f"{int(pooled_row["n_positive"])} / {int(pooled_row["n_units"])}", border=True)
 
 r1, r2 = st.columns(2)
 
@@ -271,7 +288,7 @@ with r4:
 
     st.plotly_chart(event_chart, width="stretch")
 
-comments = ('As visible in the first plot, most treatment effects are positive (an ATT of roughly 0,36 ppg), yet only few (exact numbers) are significant on a level of 5%. As we built 113 counterfactuals, if there were no effect, we’d expect around 5.7 significant findings. While here we have around three times as many, still, the majority is insignificant and the significant findings could be unreliable due to multiple comparisons. By looking at individual cases in the club finder (such as Bayer 04 Leverkusen in 22/23), we suspect, that our counterfactuals are close to a linear extrapolation of pre-treatment trends. As visible in the third plot, post treatment counterfactual averages are heavily correlated with pre-treatment average, which supports this suspicion. Also fourth plot shows, that treated teams faced a few bad performances right before the change and then reversed that right after, which is not visible in the counterfactual. As our counterfactuals are an extrapolation of pre-treatment underperformance (or overperformance in cases with negative effect, such as Graham Potters Brighton in 22/23), the absolute values of the effects are most likely overestimated. In general, we couldn’t find any evidence for a relevant effect of routine mid-season changes of head coaches. \n\n As we restricted the treated units to those with only one change in a given season, thus our treated units likely contain those teams who did indeed improve after the change, which will inflate our estimate of the treatment effect, as those who didn’t might have changed coach multiple times. We did include donors from all seasons within a league with the same number of match days, which means the match day fixed effects can account for typical dynamics around season progression but not for season specific shocks like the word cup in winter 2022. \n\n Using points as dependent variable doesn’t consider the difficulty of the fixture and points are limited to the interval [0, 3]. Points vs. expected points (based on odds reported by bookmakers) does control for the level of the opponent but is still bounded, while goal difference is technically unbounded yet usually within a small range and doesn’t control for fixture difficulty. \n\n We decided to consider all mid-season changes, not restrict it to sacking, as otherwise we would have to make decisions about individual cases for mutual terminations, as many are de-facto sackings. This also means, that underperformance after a change can be due to a successful coach leaving for another club mid season. \n\n Further issues include, that points within a match day are zero-sum, meaning same-season donors would be affected by the change in performance of the treated team and it is thinkable, that within-season shocks like the winter transfer window affect treated teams different than donors, e.g. due to a generally more chaotic environment, stronger market intervention due to underperformance etc.')
+comments = ('As visible in the first plot, most treatment effects are positive (an ATT of roughly 0,36 ppg), yet only few (exact numbers) are significant on a level of 5%. As we built 113 counterfactuals, if there were no effect, we’d expect around 5.7 significant findings. While here we have around three times as many, still, the majority is insignificant and the significant findings could be unreliable due to multiple comparisons. By looking at individual cases in the club finder (such as Bayer 04 Leverkusen in 22/23), we suspect, that our counterfactuals are effectively close to a linear extrapolation of pre-treatment trends when looked at over a whole season. As visible in the third plot, post treatment counterfactual averages are heavily correlated with pre-treatment average, which supports this suspicion. Also fourth plot shows, that treated teams faced a few bad performances right before the change and then reversed that right after, which is not visible in the counterfactual. As our counterfactuals are an extrapolation of pre-treatment underperformance (or overperformance in cases with negative effect, such as Graham Potters Brighton in 22/23), the absolute values of the effects are most likely overestimated. In general, we couldn’t find any evidence for a relevant effect of routine mid-season changes of head coaches. \n\n We restricted the treated units to those with only one change in a given season, thus our treated units likely contain those teams who did indeed improve after the change, which will inflate our estimate of the treatment effect, as those who didn’t might have changed coach multiple times. We did include donors from all seasons within a league with the same number of match days, which means the match day fixed effects can account for typical dynamics around season progression but not for season specific shocks like the word cup in winter 2022. \n\n Using points as dependent variable doesn’t consider the difficulty of the fixture and points are limited to the interval [0, 3]. Points vs. expected points (based on odds reported by bookmakers) does control for the level of the opponent but is still bounded, while goal difference is technically unbounded yet usually within a small range and doesn’t control for fixture difficulty. \n\n We decided to consider all mid-season changes, not restrict it to sacking, as otherwise we would have to make decisions about individual cases for mutual terminations, as many are de-facto sackings. This also means, that underperformance after a change can be due to a successful coach leaving for another club mid season. \n\n Further issues include, that points within a match day are zero-sum, meaning same-season donors would be affected by the change in performance of the treated team and it is thinkable, that within-season shocks like the winter transfer window affect treated teams different than donors, e.g. due to a generally more chaotic environment, stronger market intervention due to underperformance etc.')
 
 st.markdown(comments, unsafe_allow_html=False, help=None, width="auto", text_alignment="justify", anchors=True)
 
@@ -344,7 +361,7 @@ with g2:
     luck_chart.update_layout(xaxis_title="Matchday", yaxis_title="Points above or below expected")
     st.plotly_chart(luck_chart, width="stretch")
 
-st.subheader("Performance Versus Counterfactual")
+st.subheader("Cumulative Points Versus Counterfactual")
 
 counterfactual_chart = px.line(club_data, x="round", y="cum_points", markers=True)
 counterfactual_chart.update_traces(name = "Actual points", line=dict(color="blue", dash="dash"), marker=dict(color="blue"), showlegend=True)

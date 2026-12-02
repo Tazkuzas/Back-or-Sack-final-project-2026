@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from diff_diff import SyntheticDiD
+import statsmodels.formula.api as smf
 
 all_games = pd.read_csv("../data/processed/team_games_manager.csv")
 
@@ -26,11 +27,13 @@ def prepare_donors(df: pd.DataFrame, team: str, season: int) -> pd.DataFrame:
 
     return donor_pool
 
+# split this function up if time, doing too many things
 def league_sdid(data: pd.DataFrame, league: str, outcome_var: str) -> tuple[list[dict], dict]:
     seasons = [2122, 2223, 2324, 2425, 2526]
     prepared = prepare_panel(data, league)
     rows = []
     weights = {}
+    time_weights = {}
     for season in seasons:
 
         treated_teams = prepared.loc[
@@ -86,37 +89,73 @@ def league_sdid(data: pd.DataFrame, league: str, outcome_var: str) -> tuple[list
                             "pre_fit_ok": result.pre_fit_placebo_pvalue > 0.05,
                         })
             weights[target_unit] = dict(result.unit_weights)
-    return rows, weights
+            time_weights[target_unit] = dict(result.time_weights)
+    return rows, weights, time_weights
 
-def sdid_by_metric(data: pd.DataFrame, metric: str) -> tuple[list[dict], dict]:
+def sdid_by_metric(data: pd.DataFrame, metric: str) -> tuple[list[dict], dict, dict]:
     leagues = ["SA", "PL", "L1", "LL", "BL"]
     league_rows = []
-    weights = {}
+    unit_weights = {}
+    time_weights = {}
 
     for league in leagues:
-        run_sdid = league_sdid(data, league, metric)
-        lsdid, wg = run_sdid
+        lsdid, u_wg, t_wg = league_sdid(data, league, metric)
         league_rows.extend(lsdid)
-        weights.update(wg)
+        unit_weights.update(u_wg)
+        time_weights.update(t_wg)
 
-    return league_rows, weights
+    return league_rows, unit_weights, time_weights
 
-
-# define some fct. as it is 3 times the same block
+# define some fct. or make a loop, as it is 3 times the same block
 sdid_points = sdid_by_metric(all_games, "points")
 sdid_results_points = pd.DataFrame(sdid_points[0])
 sdid_weights_points = pd.DataFrame.from_dict(sdid_points[1], orient="index").fillna(0.0)
+sdid_timeweights_poinst = pd.DataFrame.from_dict(sdid_points[2], orient="index").fillna(0.0)
 sdid_results_points.to_csv("../data/processed/sdid_results_points.csv", index=False)
 sdid_weights_points.to_csv("../data/processed/sdid_weights_points.csv")
+sdid_timeweights_poinst.to_csv("../data/processed/sdid_timeweights_poinst.csv")
 
 sdid_gd = sdid_by_metric(all_games, "goal_diff")
 sdid_results_gd = pd.DataFrame(sdid_gd[0])
 sdid_weights_gd = pd.DataFrame.from_dict(sdid_gd[1], orient="index").fillna(0.0)
+sdid_timeweights_gd = pd.DataFrame.from_dict(sdid_gd[2], orient="index").fillna(0.0)
 sdid_results_gd.to_csv("../data/processed/sdid_results_goal_diff.csv", index=False)
 sdid_weights_gd.to_csv("../data/processed/sdid_weights_gd.csv")
+sdid_timeweights_gd.to_csv("../data/processed/sdid_timeweights_gd.csv")
 
 sdid_pvexp = sdid_by_metric(all_games, "points_vs_exp")
 sdid_results_pvexp = pd.DataFrame(sdid_pvexp[0])
 sdid_weights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[1], orient="index").fillna(0.0)
+sdid_timeweights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[2], orient="index").fillna(0.0)
 sdid_results_pvexp.to_csv("../data/processed/sdid_results_pvexp.csv", index=False)
 sdid_weights_pvexp.to_csv("../data/processed/sdid_weights_pvexp.csv")
+sdid_timeweights_pvexp.to_csv("../data/processed/sdid_timeweights_pvexp.csv")
+
+# this was done with help by AI
+def summarize_pooled_att(results_df: pd.DataFrame, metric: str) -> dict:
+    model = smf.ols("att ~ 1", data=results_df).fit(
+        cov_type="cluster", cov_kwds={"groups": results_df["team"]}
+    )
+    ci_low, ci_high = model.conf_int().loc["Intercept"]
+    
+    return {
+        "metric": metric,
+        "n_units": len(results_df),
+        "n_clubs": results_df["team"].nunique(),
+        "pooled_att": model.params["Intercept"],
+        "pooled_se": model.bse["Intercept"],
+        "pooled_p_value": model.pvalues["Intercept"],
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "n_sig_5pct": int((results_df["p_value"] < 0.05).sum()),
+        "n_positive": int((results_df["att"] > 0).sum()),
+    }
+
+pooled_summary_df = pd.DataFrame([
+    summarize_pooled_att(sdid_results_points, "points"),
+    summarize_pooled_att(sdid_results_gd, "goal_diff"),
+    summarize_pooled_att(sdid_results_pvexp, "points_vs_exp"),
+])
+
+pooled_summary_df.to_csv("../data/processed/sdid_pooled_summary.csv", index=False)
+print(pooled_summary_df)
