@@ -33,7 +33,7 @@ def league_sdid(data: pd.DataFrame, league: str, outcome_var: str) -> tuple[list
     prepared = prepare_panel(data, league)
     rows = []
     weights = {}
-    time_weights = {}
+    #time_weights = {}
     for season in seasons:
 
         treated_teams = prepared.loc[
@@ -89,49 +89,40 @@ def league_sdid(data: pd.DataFrame, league: str, outcome_var: str) -> tuple[list
                             "pre_fit_ok": result.pre_fit_placebo_pvalue > 0.05,
                         })
             weights[target_unit] = dict(result.unit_weights)
-            time_weights[target_unit] = dict(result.time_weights)
-    return rows, weights, time_weights
+    return rows, weights
 
-def sdid_by_metric(data: pd.DataFrame, metric: str) -> tuple[list[dict], dict, dict]:
+def sdid_by_metric(data: pd.DataFrame, metric: str) -> tuple[list[dict], dict]:
     leagues = ["SA", "PL", "L1", "LL", "BL"]
     league_rows = []
     unit_weights = {}
-    time_weights = {}
 
     for league in leagues:
-        lsdid, u_wg, t_wg = league_sdid(data, league, metric)
+        lsdid, u_wg = league_sdid(data, league, metric)
         league_rows.extend(lsdid)
         unit_weights.update(u_wg)
-        time_weights.update(t_wg)
 
-    return league_rows, unit_weights, time_weights
+    return league_rows, unit_weights
 
 # define some fct. or make a loop, as it is 3 times the same block
 sdid_points = sdid_by_metric(all_games, "points")
 sdid_results_points = pd.DataFrame(sdid_points[0])
 sdid_weights_points = pd.DataFrame.from_dict(sdid_points[1], orient="index").fillna(0.0)
-sdid_timeweights_poinst = pd.DataFrame.from_dict(sdid_points[2], orient="index").fillna(0.0)
 sdid_results_points.to_csv("../data/processed/sdid_results_points.csv", index=False)
 sdid_weights_points.to_csv("../data/processed/sdid_weights_points.csv")
-sdid_timeweights_poinst.to_csv("../data/processed/sdid_timeweights_poinst.csv")
 
 sdid_gd = sdid_by_metric(all_games, "goal_diff")
 sdid_results_gd = pd.DataFrame(sdid_gd[0])
 sdid_weights_gd = pd.DataFrame.from_dict(sdid_gd[1], orient="index").fillna(0.0)
-sdid_timeweights_gd = pd.DataFrame.from_dict(sdid_gd[2], orient="index").fillna(0.0)
 sdid_results_gd.to_csv("../data/processed/sdid_results_goal_diff.csv", index=False)
 sdid_weights_gd.to_csv("../data/processed/sdid_weights_gd.csv")
-sdid_timeweights_gd.to_csv("../data/processed/sdid_timeweights_gd.csv")
 
 sdid_pvexp = sdid_by_metric(all_games, "points_vs_exp")
 sdid_results_pvexp = pd.DataFrame(sdid_pvexp[0])
 sdid_weights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[1], orient="index").fillna(0.0)
-sdid_timeweights_pvexp = pd.DataFrame.from_dict(sdid_pvexp[2], orient="index").fillna(0.0)
 sdid_results_pvexp.to_csv("../data/processed/sdid_results_pvexp.csv", index=False)
 sdid_weights_pvexp.to_csv("../data/processed/sdid_weights_pvexp.csv")
-sdid_timeweights_pvexp.to_csv("../data/processed/sdid_timeweights_pvexp.csv")
 
-# this was done with help by AI
+# this was done with more AI-help
 def summarize_pooled_att(results_df: pd.DataFrame, metric: str) -> dict:
     model = smf.ols("att ~ 1", data=results_df).fit(
         cov_type="cluster", cov_kwds={"groups": results_df["team"]}
