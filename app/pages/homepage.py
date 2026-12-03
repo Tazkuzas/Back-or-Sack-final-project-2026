@@ -11,7 +11,7 @@ with col1:
 
 with col2:
     st.caption("02")
-    st.subheader("SWIPE", text_alignment="center")
+    st.subheader("DECIDE", text_alignment="center")
 
 
 with col3:
