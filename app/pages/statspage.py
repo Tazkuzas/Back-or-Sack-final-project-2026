@@ -74,9 +74,9 @@ m1, m2, m3, m4 = st.columns(4)
 with m1:
     st.metric("ATT", f"{pooled_row["pooled_att"]:+.4f}", border=True)
 with m2:
-    st.metric("Pooled SE", f"{pooled_row["pooled_se"]:.4f}", border=True)
+    st.metric("Overall SE", f"{pooled_row["pooled_se"]:.4f}", border=True)
 with m3:
-    st.metric("Pooled P-Value", f"{pooled_row["pooled_p_value"]:.4f}", border=True)
+    st.metric("Overall P-Value", f"{pooled_row["pooled_p_value"]:.4f}", border=True)
 with m4:
     st.metric("Treatment Effects > 0", f"{int(pooled_row["n_positive"])} / {int(pooled_row["n_units"])}", border=True)
 
